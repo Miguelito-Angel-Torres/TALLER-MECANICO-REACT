@@ -69,7 +69,7 @@ export default function Navbar() {
         )}
       </button>
 
-      {/* Menú desplegable en celular */}
+      {/* Menú desplegable en celular  http://127.0.0.1:8000*/}
       {menuAbierto && (
         <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-lg px-6 py-5 flex flex-col space-y-4 text-sm font-extrabold uppercase tracking-wider text-slate-800">
           <Link href="/" onClick={cerrarMenu} className="hover:text-blue-900 transition">

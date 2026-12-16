@@ -4,14 +4,16 @@ import Link from "next/link";
 import { helpHttp } from "@/helpers/helpHttp";
 import { crearSlug } from "@/helpers/crearSlug";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function ServiciosDropdown({ onSeleccionar }) {
   const [categorias, setCategorias] = useState([]);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const api = helpHttp();
 
   useEffect(() => {
-    api.get("http://127.0.0.1:8000/api/servicios/").then((res) => {
-      if (!res.err) {
+    api.get(`${API_URL}/api/servicios/`).then((res) => {
+      if (!res?.err && Array.isArray(res)) {
         const nombresUnicos = [
           ...new Set(
             res
@@ -21,6 +23,8 @@ export default function ServiciosDropdown({ onSeleccionar }) {
         ];
 
         setCategorias(nombresUnicos);
+      } else {
+        setCategorias([]);
       }
     });
   }, []);

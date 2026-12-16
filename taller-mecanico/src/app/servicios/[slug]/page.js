@@ -7,6 +7,8 @@ import Loader from "@/Loader/Loader";
 import Message from "@/Loader/Message";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function ServiciosPorCategoriaPage() {
   const { slug } = useParams();
 
@@ -18,8 +20,10 @@ export default function ServiciosPorCategoriaPage() {
 
   useEffect(() => {
     setLoading(true);
-    api.get("http://127.0.0.1:8000/api/servicios/").then((res) => {
-      if (!res.err) {
+    setError(null);
+
+    api.get(`${API_URL}/api/servicios/`).then((res) => {
+      if (!res?.err && Array.isArray(res)) {
         const filtrados = res.filter(
           (servicio) => crearSlug(servicio.categoria_nombre) === slug
         );
@@ -30,8 +34,17 @@ export default function ServiciosPorCategoriaPage() {
           setNombreCategoria(filtrados[0].categoria_nombre);
         }
         setError(null);
+      } else if (Array.isArray(res?.data)) {
+        const filtrados = res.data.filter(
+          (servicio) => crearSlug(servicio.categoria_nombre) === slug
+        );
+        setServicios(filtrados);
+        if (filtrados.length > 0) {
+          setNombreCategoria(filtrados[0].categoria_nombre);
+        }
       } else {
-        setError(res);
+        setServicios([]);
+        setError(res?.err ? res : { status: 500, statusText: "Respuesta inválida de la API" });
       }
       setLoading(false);
     });
@@ -57,7 +70,7 @@ export default function ServiciosPorCategoriaPage() {
     return (
       <div className="max-w-6xl mx-auto py-10 px-5">
         <Message
-          msg={`Error ${error.status}: ${error.statusText}`}
+          msg={`Error ${error.status || ""}: ${error.statusText || "No se pudieron cargar los servicios"}`}
           bgColor="#dc3545"
         />
       </div>
@@ -86,69 +99,70 @@ export default function ServiciosPorCategoriaPage() {
 
       {/* Cuadrícula con las tarjetas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        {servicios.map((servicio) => {
-          const rutaImg = obtenerRutaImagen(
-            servicio.imagen_url || servicio.img
-          );
-          const precioAprox = Number(servicio.precio_base).toFixed(2);
+        {Array.isArray(servicios) &&
+          servicios.map((servicio) => {
+            const rutaImg = obtenerRutaImagen(
+              servicio.imagen_url || servicio.img
+            );
+            const precioAprox = Number(servicio.precio_base).toFixed(2);
 
-          return (
-            <article
-              key={servicio.id}
-              className="group bg-white rounded-xl shadow-sm hover:shadow-xl border border-slate-200 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1"
-            >
-              {/* Imagen + etiqueta de categoría */}
-              <div className="relative h-52 w-full bg-slate-900 overflow-hidden">
-                {rutaImg && (
-                  <img
-                    src={rutaImg}
-                    alt={servicio.nombre}
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                )}
+            return (
+              <article
+                key={servicio.id}
+                className="group bg-white rounded-xl shadow-sm hover:shadow-xl border border-slate-200 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1"
+              >
+                {/* Imagen + etiqueta de categoría */}
+                <div className="relative h-52 w-full bg-slate-900 overflow-hidden">
+                  {rutaImg && (
+                    <img
+                      src={rutaImg}
+                      alt={servicio.nombre}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
 
-                <span className="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded">
-                  {servicio.categoria_nombre}
-                </span>
-              </div>
-
-              {/* Nombre, descripción y precio */}
-              <div className="p-6 flex flex-col flex-grow">
-                <h3 className="text-lg font-extrabold mb-2 text-slate-900 uppercase tracking-wide">
-                  {servicio.nombre}
-                </h3>
-
-                <p className="text-slate-600 mb-6 text-sm leading-relaxed flex-grow">
-                  {servicio.descripcion}
-                </p>
-
-                <div className="mt-auto border-t border-slate-100 pt-4 flex justify-between items-center gap-3">
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Precio aprox.
-                    </span>
-
-                    <p className="font-black text-2xl text-slate-950 leading-tight">
-                      S/ {precioAprox}
-                    </p>
-
-                    <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
-                      *Varía según modelo
-                    </span>
-                  </div>
-
-                  <WhatsAppButton
-                    estatico={true}
-                    mensaje={`Hola Mecánica Cerna, quisiera cotizar el servicio de ${servicio.nombre} (ref. S/ ${precioAprox}). Mi vehículo es: `}
-                  />
+                  <span className="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded">
+                    {servicio.categoria_nombre}
+                  </span>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+
+                {/* Nombre, descripción y precio */}
+                <div className="p-6 flex flex-col flex-grow">
+                  <h3 className="text-lg font-extrabold mb-2 text-slate-900 uppercase tracking-wide">
+                    {servicio.nombre}
+                  </h3>
+
+                  <p className="text-slate-600 mb-6 text-sm leading-relaxed flex-grow">
+                    {servicio.descripcion}
+                  </p>
+
+                  <div className="mt-auto border-t border-slate-100 pt-4 flex justify-between items-center gap-3">
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Precio aprox.
+                      </span>
+
+                      <p className="font-black text-2xl text-slate-950 leading-tight">
+                        S/ {precioAprox}
+                      </p>
+
+                      <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
+                        *Varía según modelo
+                      </span>
+                    </div>
+
+                    <WhatsAppButton
+                      estatico={true}
+                      mensaje={`Hola Mecánica Cerna, quisiera cotizar el servicio de ${servicio.nombre} (ref. S/ ${precioAprox}). Mi vehículo es: `}
+                    />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
       </div>
 
       {servicios.length === 0 && (

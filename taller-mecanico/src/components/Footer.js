@@ -134,7 +134,7 @@ export default function Footer() {
               </svg>
               <div>
                 <p className="text-slate-300">
-                  Av. República de Panamá, Surquillo
+                  Ca. Ica, Ancón 15123
                 </p>
                 <a
                   href={googleMapsLink}
@@ -243,7 +243,7 @@ export default function Footer() {
             derechos reservados.
           </p>
           <p className="text-slate-500">
-            Surquillo, Lima • Diagnóstico y Reparación Automotriz
+            Ancon, Lima • Diagnóstico y Reparación Automotriz
           </p>
         </div>
       </div>

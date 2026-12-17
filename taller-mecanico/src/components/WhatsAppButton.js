@@ -1,6 +1,6 @@
 "use client";
 
-export const TELEFONO_WHATSAPP = "51967601791";
+export const TELEFONO_WHATSAPP = "51984071115";
 
 export function construirUrlWhatsApp(
   mensaje = "Hola Mecánica Cerna, quisiera hacer una consulta."
